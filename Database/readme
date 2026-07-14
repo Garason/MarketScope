@@ -1,0 +1,12 @@
+# Database
+
+This directory contains the database schema and related documentation.
+
+Planned contents:
+
+- SQL schema
+- Migrations
+- Seed data
+- Views
+- Stored procedures
+- Database documentation

@@ -1,0 +1,12 @@
+# Backend
+
+This directory contains the backend services for MarketScope.
+
+Planned components:
+
+- API
+- Business logic
+- Cloudflare Workers
+- Scheduled automation
+- Authentication
+- Data processing
