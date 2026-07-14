@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1.0"
+  >
+
+  <meta
+    name="description"
+    content="MarketScope is a financial education and planning platform designed to help users understand their financial position and build a stronger foundation."
+  >
+
+  <title>MarketScope | Financial Dashboard</title>
+
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/themes.css">
+</head>
+
+<body>
+
+  <div class="app-shell">
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+
+      <div class="sidebar-brand">
+        <a href="index.html" class="brand-link">
+          <span class="brand-mark">M</span>
+
+          <div>
+            <span class="brand-name">MarketScope</span>
+            <span class="brand-tagline">Financial clarity</span>
+          </div>
+        </a>
+      </div>
+
+      <nav class="sidebar-navigation" aria-label="Primary navigation">
+
+        <a href="index.html" class="nav-link active">
+          <span class="nav-icon" aria-hidden="true">⌂</span>
+          <span>Dashboard</span>
+        </a>
+
+        <a href="pages/finances.html" class="nav-link">
+          <span class="nav-icon" aria-hidden="true">▤</span>
+          <span>Financial Snapshot</span>
+        </a>
+
+        <a href="pages/education.html" class="nav-link">
+          <span class="nav-icon" aria-hidden="true">◎</span>
+          <span>Five Basics</span>
+        </a>
+
+        <a href="pages/resources.html" class="nav-link">
+          <span class="nav-icon" aria-hidden="true">▦</span>
+          <span>Learning Center</span>
+        </a>
+
+        <a href="pages/profile.html" class="nav-link">
+          <span class="nav-icon" aria-hidden="true">○</span>
+          <span>Profile</span>
+        </a>
+
+        <a href="pages/settings.html" class="nav-link">
+          <span class="nav-icon" aria-hidden="true">⚙</span>
+          <span>Settings</span>
+        </a>
+
+      </nav>
+
+      <div class="sidebar-footer">
+        <p>Educational information only.</p>
+        <p>Not financial advice.</p>
+      </div>
+
+    </aside>
+
+    <!-- Main application area -->
+    <div class="app-area">
+
+      <!-- Top bar -->
+      <header class="topbar">
+
+        <div>
+          <p class="eyebrow">Overview</p>
+          <h1>Financial Dashboard</h1>
+        </div>
+
+        <div class="topbar-actions">
+
+          <button
+            type="button"
+            class="icon-button"
+            id="theme-toggle"
+            aria-label="Toggle dark and light mode"
+          >
+            ☾
+          </button>
+
+          <button type="button" class="profile-button">
+            <span class="profile-avatar">AG</span>
+
+            <span class="profile-details">
+              <strong>Andrew</strong>
+              <small>My account</small>
+            </span>
+          </button>
+
+        </div>
+
+      </header>
+
+      <!-- Main dashboard content -->
+      <main class="dashboard-content">
+
+        <!-- Welcome -->
+        <section class="welcome-panel">
+
+          <div>
+            <p class="eyebrow">Your financial foundation</p>
+
+            <h2>Understand where you are before deciding where to go.</h2>
+
+            <p>
+              MarketScope helps you organize your financial information,
+              understand essential concepts, and find educational resources
+              that support informed decision-making.
+            </p>
+          </div>
+
+          <a href="pages/finances.html" class="primary-button">
+            Update Financial Snapshot
+          </a>
+
+        </section>
+
+        <!-- Summary cards -->
+        <section
+          class="summary-grid"
+          aria-label="Financial summary"
+        >
+
+          <article class="summary-card">
+            <p class="card-label">Monthly Income</p>
+            <p class="card-value">$0</p>
+            <p class="card-note">Add your estimated take-home income.</p>
+          </article>
+
+          <article class="summary-card">
+            <p class="card-label">Monthly Expenses</p>
+            <p class="card-value">$0</p>
+            <p class="card-note">Include recurring and essential expenses.</p>
+          </article>
+
+          <article class="summary-card">
+            <p class="card-label">Total Debt</p>
+            <p class="card-value">$0</p>
+            <p class="card-note">Track balances without connecting accounts.</p>
+          </article>
+
+          <article class="summary-card">
+            <p class="card-label">Emergency Savings</p>
+            <p class="card-value">$0</p>
+            <p class="card-note">Measure progress toward your safety cushion.</p>
+          </article>
+
+        </section>
+
+        <!-- Main dashboard grid -->
+        <section class="dashboard-grid">
+
+          <!-- Five Basics -->
+          <article class="panel five-basics-panel">
+
+            <div class="panel-header">
+              <div>
+                <p class="eyebrow">Foundation roadmap</p>
+                <h2>Your Five Basics</h2>
+              </div>
+
+              <a href="pages/education.html" class="text-link">
+                View details
+              </a>
+            </div>
+
+            <div class="basics-list">
+
+              <div class="basic-item">
+                <span class="basic-number">1</span>
+
+                <div class="basic-content">
+                  <h3>Know Your Cash Flow</h3>
+                  <p>Understand what comes in and where it goes.</p>
+                </div>
+
+                <span class="status-badge status-not-started">
+                  Not started
+                </span>
+              </div>
+
+              <div class="basic-item">
+                <span class="basic-number">2</span>
+
+                <div class="basic-content">
+                  <h3>Build a Starter Emergency Fund</h3>
+                  <p>Create a buffer for unexpected expenses.</p>
+                </div>
+
+                <span class="status-badge status-locked">
+                  Locked
+                </span>
+              </div>
+
+              <div class="basic-item">
+                <span class="basic-number">3</span>
+
+                <div class="basic-content">
+                  <h3>Understand and Organize Debt</h3>
+                  <p>List balances, payments, and interest rates.</p>
+                </div>
+
+                <span class="status-badge status-locked">
+                  Locked
+                </span>
+              </div>
+
+              <div class="basic-item">
+                <span class="basic-number">4</span>
+
+                <div class="basic-content">
+                  <h3>Protect Your Financial Foundation</h3>
+                  <p>Learn about insurance, credit, and major risks.</p>
+                </div>
+
+                <span class="status-badge status-locked">
+                  Locked
+                </span>
+              </div>
+
+              <div class="basic-item">
+                <span class="basic-number">5</span>
+
+                <div class="basic-content">
+                  <h3>Prepare for Long-Term Growth</h3>
+                  <p>Learn the basics of saving and investing.</p>
+                </div>
+
+                <span class="status-badge status-locked">
+                  Locked
+                </span>
+              </div>
+
+            </div>
+
+          </article>
+
+          <!-- Financial readiness -->
+          <article class="panel readiness-panel">
+
+            <div class="panel-header">
+              <div>
+                <p class="eyebrow">Current status</p>
+                <h2>Financial Readiness</h2>
+              </div>
+            </div>
+
+            <div class="readiness-score">
+              <span class="score-value">0</span>
+              <span class="score-total">/ 100</span>
+            </div>
+
+            <p>
+              Complete your financial snapshot to generate an educational
+              readiness overview.
+            </p>
+
+            <div class="progress-track" aria-label="Readiness progress">
+              <div
+                class="progress-fill"
+                style="width: 0%;"
+              ></div>
+            </div>
+
+            <a href="pages/finances.html" class="secondary-button">
+              Start Assessment
+            </a>
+
+          </article>
+
+          <!-- Next step -->
+          <article class="panel next-step-panel">
+
+            <div class="panel-header">
+              <div>
+                <p class="eyebrow">Suggested starting point</p>
+                <h2>Your Next Step</h2>
+              </div>
+            </div>
+
+            <h3>Build your monthly financial snapshot.</h3>
+
+            <p>
+              Start by estimating your monthly income, expenses, debt, and
+              available savings. Exact numbers are not required for the first
+              version.
+            </p>
+
+            <a href="pages/finances.html" class="primary-button">
+              Begin Snapshot
+            </a>
+
+          </article>
+
+          <!-- Learning resources -->
+          <article class="panel resources-panel">
+
+            <div class="panel-header">
+              <div>
+                <p class="eyebrow">Learn at your pace</p>
+                <h2>Featured Resources</h2>
+              </div>
+
+              <a href="pages/resources.html" class="text-link">
+                View all
+              </a>
+            </div>
+
+            <div class="resource-list">
+
+              <a href="pages/resources.html" class="resource-item">
+                <div>
+                  <h3>How to Build a Monthly Budget</h3>
+                  <p>A simple guide for organizing income and expenses.</p>
+                </div>
+
+                <span aria-hidden="true">→</span>
+              </a>
+
+              <a href="pages/resources.html" class="resource-item">
+                <div>
+                  <h3>Emergency Funds Explained</h3>
+                  <p>Understand their purpose and how they work.</p>
+                </div>
+
+                <span aria-hidden="true">→</span>
+              </a>
+
+              <a href="pages/resources.html" class="resource-item">
+                <div>
+                  <h3>Understanding Credit</h3>
+                  <p>Learn what may affect a credit profile.</p>
+                </div>
+
+                <span aria-hidden="true">→</span>
+              </a>
+
+            </div>
+
+          </article>
+
+        </section>
+
+      </main>
+
+      <footer class="site-footer">
+        <p>
+          MarketScope provides general financial education and organizational
+          tools. It does not provide personalized financial, investment, legal,
+          tax, or credit advice.
+        </p>
+      </footer>
+
+    </div>
+
+  </div>
+
+  <script src="js/app.js"></script>
+
+</body>
+</html>
