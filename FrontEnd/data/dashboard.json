@@ -1,0 +1,27 @@
+{
+  "updatedAt": "2026-07-13T18:00:00-04:00",
+  "todayTake": "Markets remain resilient, but several warning signs are developing beneath the surface.",
+  "summary": "Inflation expectations, interest rates, market participation, credit conditions, and geopolitical uncertainty are creating a more cautious environment.",
+  "marketClimate": "Cautious",
+  "marketDirection": "Mixed",
+  "marketVolatility": "Rising",
+  "investorMood": "Uncertain",
+  "todayStory": [
+    "Investors focused on new inflation data and future interest-rate decisions.",
+    "Treasury yields moved higher, placing pressure on some technology and growth companies.",
+    "Fewer companies participated in the market's gains."
+  ],
+  "whyItMatters": "When markets appear strong but fewer companies support that strength, the overall market may be less stable than the headline indexes suggest.",
+  "watchItems": [
+    {
+      "title": "Fewer companies are leading the market",
+      "description": "Market gains are becoming concentrated in a smaller group of companies.",
+      "status": "Watch closely"
+    },
+    {
+      "title": "Borrowing costs remain high",
+      "description": "Higher rates may continue to pressure consumers and businesses.",
+      "status": "Developing"
+    }
+  ]
+}

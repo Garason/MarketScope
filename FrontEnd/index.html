@@ -10,10 +10,10 @@
 
   <meta
     name="description"
-    content="MarketScope is a financial education and planning platform designed to help users understand their financial position and build a stronger foundation."
+    content="MarketScope helps everyday investors understand what is happening in the markets, why it matters, and what may deserve closer attention."
   >
 
-  <title>MarketScope | Financial Dashboard</title>
+  <title>MarketScope | Home</title>
 
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="css/layout.css">
@@ -21,7 +21,7 @@
   <link rel="stylesheet" href="css/themes.css">
 </head>
 
-<body>
+<body data-theme="dark">
 
   <div class="app-shell">
 
@@ -34,7 +34,7 @@
 
           <div>
             <span class="brand-name">MarketScope</span>
-            <span class="brand-tagline">Financial clarity</span>
+            <span class="brand-tagline">Understand before you decide</span>
           </div>
         </a>
       </div>
@@ -43,27 +43,37 @@
 
         <a href="index.html" class="nav-link active">
           <span class="nav-icon" aria-hidden="true">⌂</span>
-          <span>Dashboard</span>
+          <span>Home</span>
+        </a>
+
+        <a href="pages/brief.html" class="nav-link">
+          <span class="nav-icon" aria-hidden="true">▤</span>
+          <span>Today’s Brief</span>
+        </a>
+
+        <a href="pages/indicators.html" class="nav-link">
+          <span class="nav-icon" aria-hidden="true">◫</span>
+          <span>Market Signals</span>
+        </a>
+
+        <a href="pages/watchlist.html" class="nav-link">
+          <span class="nav-icon" aria-hidden="true">◎</span>
+          <span>What We’re Watching</span>
         </a>
 
         <a href="pages/finances.html" class="nav-link">
-          <span class="nav-icon" aria-hidden="true">▤</span>
-          <span>Financial Snapshot</span>
-        </a>
-
-        <a href="pages/education.html" class="nav-link">
-          <span class="nav-icon" aria-hidden="true">◎</span>
-          <span>Five Basics</span>
+          <span class="nav-icon" aria-hidden="true">▦</span>
+          <span>Your Foundation</span>
         </a>
 
         <a href="pages/resources.html" class="nav-link">
-          <span class="nav-icon" aria-hidden="true">▦</span>
-          <span>Learning Center</span>
+          <span class="nav-icon" aria-hidden="true">◇</span>
+          <span>Learn</span>
         </a>
 
         <a href="pages/profile.html" class="nav-link">
           <span class="nav-icon" aria-hidden="true">○</span>
-          <span>Profile</span>
+          <span>My Profile</span>
         </a>
 
         <a href="pages/settings.html" class="nav-link">
@@ -74,8 +84,8 @@
       </nav>
 
       <div class="sidebar-footer">
-        <p>Educational information only.</p>
-        <p>Not financial advice.</p>
+        <p>Market intelligence and financial education only.</p>
+        <p>Not financial or investment advice.</p>
       </div>
 
     </aside>
@@ -87,8 +97,8 @@
       <header class="topbar">
 
         <div>
-          <p class="eyebrow">Overview</p>
-          <h1>Financial Dashboard</h1>
+          <p class="eyebrow">Your daily market overview</p>
+          <h1 id="page-greeting">Welcome back.</h1>
         </div>
 
         <div class="topbar-actions">
@@ -115,218 +125,294 @@
 
       </header>
 
-      <!-- Main dashboard content -->
       <main class="dashboard-content">
 
-        <!-- Welcome -->
-        <section class="welcome-panel">
+        <!-- Today's Take -->
+        <section class="welcome-panel today-take">
 
           <div>
-            <p class="eyebrow">Your financial foundation</p>
+            <p class="eyebrow">Today’s take</p>
 
-            <h2>Understand where you are before deciding where to go.</h2>
+            <h2 id="today-take">
+              Loading today’s market overview...
+            </h2>
 
-            <p>
-              MarketScope helps you organize your financial information,
-              understand essential concepts, and find educational resources
-              that support informed decision-making.
+            <p id="today-summary">
+              MarketScope is gathering the latest available information.
             </p>
+
+            <div class="brief-meta">
+              <span id="last-updated">Updated: Loading...</span>
+              <span id="coverage-area">Coverage: Loading...</span>
+              <span id="data-status">Status: Loading...</span>
+            </div>
           </div>
 
-          <a href="pages/finances.html" class="primary-button">
-            Update Financial Snapshot
+          <a href="pages/brief.html" class="primary-button">
+            Read Today’s Brief
           </a>
 
         </section>
 
-        <!-- Summary cards -->
+        <!-- Market climate summary -->
         <section
           class="summary-grid"
-          aria-label="Financial summary"
+          aria-label="Today's market climate"
         >
 
           <article class="summary-card">
-            <p class="card-label">Monthly Income</p>
-            <p class="card-value">$0</p>
-            <p class="card-note">Add your estimated take-home income.</p>
+            <p class="card-label">Today’s Environment</p>
+
+            <p
+              class="card-value climate-cautious"
+              id="market-environment"
+            >
+              Loading...
+            </p>
+
+            <p class="card-note" id="market-environment-note">
+              Reviewing current market conditions.
+            </p>
           </article>
 
           <article class="summary-card">
-            <p class="card-label">Monthly Expenses</p>
-            <p class="card-value">$0</p>
-            <p class="card-note">Include recurring and essential expenses.</p>
+            <p class="card-label">Market Direction</p>
+
+            <p class="card-value" id="market-direction">
+              Loading...
+            </p>
+
+            <p class="card-note" id="market-direction-note">
+              Reviewing the direction of major markets and sectors.
+            </p>
           </article>
 
           <article class="summary-card">
-            <p class="card-label">Total Debt</p>
-            <p class="card-value">$0</p>
-            <p class="card-note">Track balances without connecting accounts.</p>
+            <p class="card-label">Market Volatility</p>
+
+            <p class="card-value" id="market-volatility">
+              Loading...
+            </p>
+
+            <p class="card-note" id="market-volatility-note">
+              Reviewing recent price movement and uncertainty.
+            </p>
           </article>
 
           <article class="summary-card">
-            <p class="card-label">Emergency Savings</p>
-            <p class="card-value">$0</p>
-            <p class="card-note">Measure progress toward your safety cushion.</p>
+            <p class="card-label">Investor Mood</p>
+
+            <p class="card-value" id="investor-mood">
+              Loading...
+            </p>
+
+            <p class="card-note" id="investor-mood-note">
+              Reviewing sentiment and investor behavior.
+            </p>
           </article>
 
         </section>
 
-        <!-- Main dashboard grid -->
         <section class="dashboard-grid">
 
-          <!-- Five Basics -->
-          <article class="panel five-basics-panel">
+          <!-- Today's Story -->
+          <article class="panel todays-story-panel">
 
             <div class="panel-header">
               <div>
-                <p class="eyebrow">Foundation roadmap</p>
-                <h2>Your Five Basics</h2>
+                <p class="eyebrow">What happened</p>
+                <h2>Today’s Story</h2>
               </div>
 
-              <a href="pages/education.html" class="text-link">
-                View details
+              <a href="pages/brief.html" class="text-link">
+                Read the full story
               </a>
             </div>
 
-            <div class="basics-list">
+            <div
+              class="story-content"
+              id="today-story"
+              aria-live="polite"
+            >
+              <p>Loading today’s market story...</p>
+            </div>
 
-              <div class="basic-item">
-                <span class="basic-number">1</span>
+            <div class="why-it-matters">
 
-                <div class="basic-content">
-                  <h3>Know Your Cash Flow</h3>
-                  <p>Understand what comes in and where it goes.</p>
-                </div>
+              <p class="eyebrow">Why it matters</p>
 
-                <span class="status-badge status-not-started">
-                  Not started
-                </span>
-              </div>
-
-              <div class="basic-item">
-                <span class="basic-number">2</span>
-
-                <div class="basic-content">
-                  <h3>Build a Starter Emergency Fund</h3>
-                  <p>Create a buffer for unexpected expenses.</p>
-                </div>
-
-                <span class="status-badge status-locked">
-                  Locked
-                </span>
-              </div>
-
-              <div class="basic-item">
-                <span class="basic-number">3</span>
-
-                <div class="basic-content">
-                  <h3>Understand and Organize Debt</h3>
-                  <p>List balances, payments, and interest rates.</p>
-                </div>
-
-                <span class="status-badge status-locked">
-                  Locked
-                </span>
-              </div>
-
-              <div class="basic-item">
-                <span class="basic-number">4</span>
-
-                <div class="basic-content">
-                  <h3>Protect Your Financial Foundation</h3>
-                  <p>Learn about insurance, credit, and major risks.</p>
-                </div>
-
-                <span class="status-badge status-locked">
-                  Locked
-                </span>
-              </div>
-
-              <div class="basic-item">
-                <span class="basic-number">5</span>
-
-                <div class="basic-content">
-                  <h3>Prepare for Long-Term Growth</h3>
-                  <p>Learn the basics of saving and investing.</p>
-                </div>
-
-                <span class="status-badge status-locked">
-                  Locked
-                </span>
-              </div>
+              <p id="why-it-matters">
+                Loading the educational context behind today’s market activity.
+              </p>
 
             </div>
 
           </article>
 
-          <!-- Financial readiness -->
-          <article class="panel readiness-panel">
+          <!-- Market climate -->
+          <article class="panel market-climate-panel">
 
             <div class="panel-header">
               <div>
-                <p class="eyebrow">Current status</p>
-                <h2>Financial Readiness</h2>
+                <p class="eyebrow">Overall view</p>
+                <h2>Today’s Market Climate</h2>
               </div>
             </div>
 
-            <div class="readiness-score">
-              <span class="score-value">0</span>
-              <span class="score-total">/ 100</span>
+            <div class="climate-display">
+
+              <span
+                class="climate-dot"
+                id="climate-dot"
+                aria-hidden="true"
+              ></span>
+
+              <div>
+                <strong id="market-climate">
+                  Loading...
+                </strong>
+
+                <p id="market-climate-description">
+                  MarketScope is reviewing current signals.
+                </p>
+              </div>
+
             </div>
 
-            <p>
-              Complete your financial snapshot to generate an educational
-              readiness overview.
+            <div
+              class="climate-scale"
+              id="climate-scale"
+              aria-label="Market climate scale"
+            >
+              <span data-climate="Calm">Calm</span>
+              <span data-climate="Watchful">Watchful</span>
+              <span data-climate="Cautious">Cautious</span>
+              <span data-climate="High Risk">High Risk</span>
+            </div>
+
+            <a href="pages/indicators.html" class="secondary-button">
+              See the Market Signals
+            </a>
+
+          </article>
+
+          <!-- Things we're watching -->
+          <article class="panel watching-panel">
+
+            <div class="panel-header">
+              <div>
+                <p class="eyebrow">Early warning signs</p>
+                <h2>Things We’re Watching</h2>
+              </div>
+
+              <a href="pages/watchlist.html" class="text-link">
+                View everything
+              </a>
+            </div>
+
+            <div
+              class="watch-list"
+              id="watch-list"
+              aria-live="polite"
+            >
+              <div class="watch-item">
+                <div>
+                  <h3>Loading watch items...</h3>
+
+                  <p>
+                    MarketScope is reviewing the latest available signals.
+                  </p>
+                </div>
+
+                <span class="status-badge status-locked">
+                  Loading
+                </span>
+              </div>
+            </div>
+
+          </article>
+
+          <!-- Your foundation -->
+          <article class="panel foundation-panel">
+
+            <div class="panel-header">
+              <div>
+                <p class="eyebrow">Your personal position</p>
+                <h2>Your Financial Foundation</h2>
+              </div>
+
+              <a href="pages/finances.html" class="text-link">
+                View your snapshot
+              </a>
+            </div>
+
+            <p class="foundation-intro">
+              Understanding the market is only part of the picture. Your cash
+              flow, savings, debt, and financial stability also shape your
+              ability to handle risk.
             </p>
 
-            <div class="progress-track" aria-label="Readiness progress">
-              <div
-                class="progress-fill"
-                style="width: 0%;"
-              ></div>
+            <div class="readiness-summary-grid">
+
+              <div class="readiness-summary-item">
+                <span class="readiness-summary-label">
+                  Monthly Cash Flow
+                </span>
+
+                <strong id="cash-flow-status">
+                  Not entered
+                </strong>
+              </div>
+
+              <div class="readiness-summary-item">
+                <span class="readiness-summary-label">
+                  Emergency Savings
+                </span>
+
+                <strong id="emergency-savings-status">
+                  Not entered
+                </strong>
+              </div>
+
+              <div class="readiness-summary-item">
+                <span class="readiness-summary-label">
+                  Debt Picture
+                </span>
+
+                <strong id="debt-status">
+                  Not entered
+                </strong>
+              </div>
+
+              <div class="readiness-summary-item">
+                <span class="readiness-summary-label">
+                  Personal Readiness
+                </span>
+
+                <strong id="personal-readiness-status">
+                  Incomplete
+                </strong>
+              </div>
+
             </div>
 
             <a href="pages/finances.html" class="secondary-button">
-              Start Assessment
+              Build Your Financial Snapshot
             </a>
 
           </article>
 
-          <!-- Next step -->
-          <article class="panel next-step-panel">
+          <!-- Learn why it matters -->
+          <article class="panel learning-panel">
 
             <div class="panel-header">
               <div>
-                <p class="eyebrow">Suggested starting point</p>
-                <h2>Your Next Step</h2>
-              </div>
-            </div>
-
-            <h3>Build your monthly financial snapshot.</h3>
-
-            <p>
-              Start by estimating your monthly income, expenses, debt, and
-              available savings. Exact numbers are not required for the first
-              version.
-            </p>
-
-            <a href="pages/finances.html" class="primary-button">
-              Begin Snapshot
-            </a>
-
-          </article>
-
-          <!-- Learning resources -->
-          <article class="panel resources-panel">
-
-            <div class="panel-header">
-              <div>
-                <p class="eyebrow">Learn at your pace</p>
-                <h2>Featured Resources</h2>
+                <p class="eyebrow">Build your understanding</p>
+                <h2>Learn Why It Matters</h2>
               </div>
 
               <a href="pages/resources.html" class="text-link">
-                View all
+                Explore all topics
               </a>
             </div>
 
@@ -334,8 +420,12 @@
 
               <a href="pages/resources.html" class="resource-item">
                 <div>
-                  <h3>How to Build a Monthly Budget</h3>
-                  <p>A simple guide for organizing income and expenses.</p>
+                  <h3>Why Interest Rates Matter</h3>
+
+                  <p>
+                    See how rates can affect borrowing, businesses, stocks,
+                    bonds, and the economy.
+                  </p>
                 </div>
 
                 <span aria-hidden="true">→</span>
@@ -343,8 +433,12 @@
 
               <a href="pages/resources.html" class="resource-item">
                 <div>
-                  <h3>Emergency Funds Explained</h3>
-                  <p>Understand their purpose and how they work.</p>
+                  <h3>What Market Breadth Tells Us</h3>
+
+                  <p>
+                    Learn why the number of participating companies may matter
+                    more than the index alone.
+                  </p>
                 </div>
 
                 <span aria-hidden="true">→</span>
@@ -352,8 +446,12 @@
 
               <a href="pages/resources.html" class="resource-item">
                 <div>
-                  <h3>Understanding Credit</h3>
-                  <p>Learn what may affect a credit profile.</p>
+                  <h3>Risk Is More Than Price Movement</h3>
+
+                  <p>
+                    Understand the difference between volatility, uncertainty,
+                    and permanent financial loss.
+                  </p>
                 </div>
 
                 <span aria-hidden="true">→</span>
@@ -369,9 +467,9 @@
 
       <footer class="site-footer">
         <p>
-          MarketScope provides general financial education and organizational
-          tools. It does not provide personalized financial, investment, legal,
-          tax, or credit advice.
+          MarketScope provides general market intelligence, financial education,
+          and organizational tools. It does not provide personalized financial,
+          investment, legal, tax, or credit advice.
         </p>
       </footer>
 

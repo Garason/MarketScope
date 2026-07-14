@@ -1,0 +1,52 @@
+/* ==================================================
+   MarketScope
+   themes.css
+
+   Theme overrides
+   ================================================== */
+
+
+/* ==================================================
+   Dark Theme
+   ================================================== */
+
+body[data-theme="dark"] {
+    color-scheme: dark;
+}
+
+
+/* ==================================================
+   Light Theme
+   ================================================== */
+
+body[data-theme="light"] {
+    color-scheme: light;
+
+    --color-background: #f3f6f8;
+    --color-surface: #ffffff;
+    --color-surface-secondary: #f7f9fb;
+    --color-surface-hover: #eef3f5;
+
+    --color-border: #dce3e8;
+    --color-border-light: #cad5dc;
+
+    --color-text-primary: #15201b;
+    --color-text-secondary: #516058;
+    --color-text-muted: #7a8981;
+
+    --color-accent: #0b8f5d;
+    --color-accent-hover: #087c50;
+    --color-accent-dark: #d9f4e8;
+    --color-accent-soft: rgba(11, 143, 93, 0.1);
+
+    --shadow-small: 0 8px 24px rgba(34, 52, 43, 0.07);
+    --shadow-medium: 0 16px 40px rgba(34, 52, 43, 0.11);
+}
+
+body[data-theme="light"] .topbar {
+    background: rgba(243, 246, 248, 0.88);
+}
+
+body[data-theme="light"] .primary-button {
+    color: #ffffff;
+}
