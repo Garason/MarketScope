@@ -10,3 +10,15 @@ Planned contents:
 - Views
 - Stored procedures
 - Database documentation
+
+Database Design Changelog
+
+v0.1
+
+- Created Country entity
+- Created Organization entity
+- Created Exchange entity
+- Created Asset entity
+- Created AssetType entity
+- Established logical relationships
+- Standardized naming conventions
