@@ -2,6 +2,8 @@ require("dotenv").config();
 
 const express = require("express");
 const cors = require("cors");
+const fs = require("fs");
+const path = require("path");
 
 const app = express();
 const port = process.env.PORT || 3000;
@@ -10,8 +12,11 @@ const apiKey = process.env.ALPHA_VANTAGE_API_KEY;
 app.use(cors());
 app.use(express.json());
 
-const cache = new Map();
-const cacheDuration = 60 * 60 * 1000;
+const cacheDirectory = path.join(__dirname, "cache");
+const cacheFile = path.join(
+    cacheDirectory,
+    "research-cache.json"
+);
 
 function delay(milliseconds) {
     return new Promise((resolve) => {
@@ -19,14 +24,81 @@ function delay(milliseconds) {
     });
 }
 
+function getEasternDateKey() {
+    const parts = new Intl.DateTimeFormat("en-US", {
+        timeZone: "America/New_York",
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit"
+    }).formatToParts(new Date());
+
+    const values = {};
+
+    parts.forEach((part) => {
+        values[part.type] = part.value;
+    });
+
+    return `${values.year}-${values.month}-${values.day}`;
+}
+
+function loadDailyCache() {
+    try {
+        if (!fs.existsSync(cacheFile)) {
+            return {};
+        }
+
+        return JSON.parse(
+            fs.readFileSync(cacheFile, "utf8")
+        );
+    } catch (error) {
+        console.error(
+            "MarketScope could not read its cache:",
+            error.message
+        );
+
+        return {};
+    }
+}
+
+function saveDailyCache(cache) {
+    try {
+        fs.mkdirSync(cacheDirectory, {
+            recursive: true
+        });
+
+        fs.writeFileSync(
+            cacheFile,
+            JSON.stringify(cache, null, 2),
+            "utf8"
+        );
+    } catch (error) {
+        console.error(
+            "MarketScope could not save its cache:",
+            error.message
+        );
+    }
+}
+
+function removeExpiredCache(cache, currentDate) {
+    Object.keys(cache).forEach((symbol) => {
+        if (cache[symbol].date !== currentDate) {
+            delete cache[symbol];
+        }
+    });
+}
+
+const dailyCache = loadDailyCache();
+
 function buildUrl(parameters) {
     const url = new URL(
         "https://www.alphavantage.co/query"
     );
 
-    Object.entries(parameters).forEach(([key, value]) => {
-        url.searchParams.set(key, value);
-    });
+    Object.entries(parameters).forEach(
+        ([key, value]) => {
+            url.searchParams.set(key, value);
+        }
+    );
 
     url.searchParams.set("apikey", apiKey);
 
@@ -34,7 +106,9 @@ function buildUrl(parameters) {
 }
 
 async function requestAlphaVantage(parameters) {
-    const response = await fetch(buildUrl(parameters));
+    const response = await fetch(
+        buildUrl(parameters)
+    );
 
     if (!response.ok) {
         throw new Error(
@@ -45,7 +119,9 @@ async function requestAlphaVantage(parameters) {
     const data = await response.json();
 
     if (data.Note || data.Information) {
-        throw new Error(data.Note || data.Information);
+        throw new Error(
+            data.Note || data.Information
+        );
     }
 
     if (data["Error Message"]) {
@@ -129,40 +205,41 @@ function normalizeHistory(timeSeriesData) {
     return Object.entries(series)
         .map(([date, values]) => ({
             date,
-            open: toNumber(values["1. open"]),
-            high: toNumber(values["2. high"]),
-            low: toNumber(values["3. low"]),
-            close: toNumber(values["4. close"]),
-            volume: toNumber(values["5. volume"])
+            open: toNumber(
+                values["1. open"]
+            ),
+            high: toNumber(
+                values["2. high"]
+            ),
+            low: toNumber(
+                values["3. low"]
+            ),
+            close: toNumber(
+                values["4. close"]
+            ),
+            volume: toNumber(
+                values["5. volume"]
+            )
         }))
         .sort((first, second) =>
             second.date.localeCompare(first.date)
         );
 }
 
-function normalizeNews(newsData) {
-    return (newsData.feed || [])
-        .slice(0, 8)
-        .map((article) => ({
-            title: article.title,
-            summary: article.summary,
-            url: article.url,
-            source: article.source,
-            publishedAt:
-                article.time_published,
-            overallSentiment:
-                article.overall_sentiment_label,
-            sentimentScore: toNumber(
-                article.overall_sentiment_score
-            )
-        }));
-}
-
 app.get("/api/health", (request, response) => {
+    const currentDate = getEasternDateKey();
+
+    removeExpiredCache(
+        dailyCache,
+        currentDate
+    );
+
     response.json({
         status: "ok",
         service: "MarketScope API",
-        apiKeyConfigured: Boolean(apiKey)
+        apiKeyConfigured: Boolean(apiKey),
+        cacheDate: currentDate,
+        cachedTickers: Object.keys(dailyCache)
     });
 });
 
@@ -187,25 +264,32 @@ app.get(
             });
         }
 
+        const currentDate =
+            getEasternDateKey();
+
+        removeExpiredCache(
+            dailyCache,
+            currentDate
+        );
+
         const cachedResult =
-            cache.get(symbol);
+            dailyCache[symbol];
 
         if (
             cachedResult &&
-            Date.now() - cachedResult.savedAt <
-                cacheDuration
+            cachedResult.date === currentDate
         ) {
             return response.json({
                 ...cachedResult.data,
-                cached: true
+                cached: true,
+                cacheDate: currentDate
             });
         }
 
         try {
             /*
-             * Alpha Vantage's free tier limits burst
-             * requests. These requests are therefore
-             * performed sequentially.
+             * Each new ticker uses two Alpha Vantage
+             * requests per calendar day.
              */
 
             const overviewData =
@@ -221,15 +305,6 @@ app.get(
                     function: "TIME_SERIES_DAILY",
                     symbol,
                     outputsize: "compact"
-                });
-
-            await delay(1200);
-
-            const newsData =
-                await requestAlphaVantage({
-                    function: "NEWS_SENTIMENT",
-                    tickers: symbol,
-                    limit: "8"
                 });
 
             const history =
@@ -442,19 +517,26 @@ app.get(
                 },
 
                 history,
-                news:
-                    normalizeNews(newsData),
+
+                /*
+                 * News is temporarily excluded to
+                 * preserve the free daily API limit.
+                 */
+                news: [],
 
                 generatedAt:
                     new Date().toISOString(),
 
-                cached: false
+                cached: false,
+                cacheDate: currentDate
             };
 
-            cache.set(symbol, {
-                savedAt: Date.now(),
+            dailyCache[symbol] = {
+                date: currentDate,
                 data: result
-            });
+            };
+
+            saveDailyCache(dailyCache);
 
             return response.json(result);
         } catch (error) {

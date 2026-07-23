@@ -659,7 +659,7 @@
 
   <script>
     const apiBaseUrl = "http://localhost:3000/api";
-    const cacheDuration = 60 * 60 * 1000;
+    const cacheDuration = 24* 60 * 60 * 1000;
 
     const searchForm = document.querySelector("#ticker-search");
     const tickerInput = document.querySelector("#ticker-input");
@@ -725,7 +725,7 @@
     function getBrowserCache(symbol) {
       try {
         const cached = JSON.parse(
-          localStorage.getItem(`marketscopeResearch:${symbol}`)
+          localStorage.getItem(`marketscopeResearchV2::${symbol}`)
         );
 
         if (
@@ -743,7 +743,7 @@
 
     function saveBrowserCache(symbol, data) {
       localStorage.setItem(
-        `marketscopeResearch:${symbol}`,
+        `marketscopeResearchV2:${symbol}`,
         JSON.stringify({
           savedAt: Date.now(),
           data
@@ -933,7 +933,7 @@
 
       if (!news.length) {
         newsList.textContent =
-          "No recent news was returned.";
+  "News is temporarily excluded from the MVP to preserve daily API capacity. SEC filings and a dedicated news source will be added separately.";
         return;
       }
 
