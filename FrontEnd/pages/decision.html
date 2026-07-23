@@ -1,0 +1,1147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <meta
+    name="description"
+    content="Search stocks and review market data, fundamentals, technical indicators, and recent news."
+  >
+
+  <title>MarketScope | Stock Research</title>
+
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/layout.css">
+  <link rel="stylesheet" href="../css/components.css">
+  <link rel="stylesheet" href="../css/themes.css">
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <style>
+    .research-page {
+      width: min(1500px, 100%);
+      margin: 0 auto;
+      padding: var(--page-padding);
+    }
+
+    .research-search-panel,
+    .research-hero,
+    .research-panel,
+    .research-card {
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-large);
+      box-shadow: var(--shadow-small);
+    }
+
+    .research-search-panel {
+      padding: 28px;
+      margin-bottom: 22px;
+      background:
+        radial-gradient(
+          circle at 90% 10%,
+          rgba(61, 220, 151, 0.13),
+          transparent 32%
+        ),
+        var(--color-surface);
+    }
+
+    .research-search-panel h2 {
+      margin-bottom: 8px;
+      font-size: clamp(1.45rem, 3vw, 2rem);
+    }
+
+    .research-search-panel > p {
+      max-width: 760px;
+      margin-bottom: 20px;
+    }
+
+    .ticker-search {
+      display: flex;
+      gap: 12px;
+      max-width: 620px;
+    }
+
+    .ticker-search input {
+      flex: 1;
+      min-width: 0;
+      min-height: 46px;
+      padding: 10px 14px;
+      color: var(--color-text-primary);
+      background: var(--color-surface-secondary);
+      border: 1px solid var(--color-border);
+      border-radius: 10px;
+      outline: none;
+      text-transform: uppercase;
+    }
+
+    .ticker-search input:focus {
+      border-color: var(--color-accent);
+      box-shadow: 0 0 0 3px rgba(61, 220, 151, 0.12);
+    }
+
+    .research-message {
+      display: none;
+      margin-bottom: 22px;
+      padding: 16px;
+      border: 1px solid var(--color-border);
+      border-radius: 12px;
+    }
+
+    .research-message.visible {
+      display: block;
+    }
+
+    .research-message.loading {
+      color: var(--color-info);
+      background: var(--color-info-soft);
+    }
+
+    .research-message.error {
+      color: var(--color-danger);
+      background: var(--color-danger-soft);
+    }
+
+    .research-results {
+      display: none;
+    }
+
+    .research-results.visible {
+      display: block;
+    }
+
+    .research-hero {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 24px;
+      padding: 28px;
+      margin-bottom: 22px;
+    }
+
+    .company-heading {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 8px;
+    }
+
+    .ticker-badge {
+      padding: 6px 10px;
+      color: var(--color-accent);
+      background: var(--color-accent-soft);
+      border-radius: var(--radius-pill);
+      font-size: 0.72rem;
+      font-weight: 800;
+    }
+
+    .company-meta {
+      color: var(--color-text-muted);
+      font-size: 0.78rem;
+    }
+
+    .price-display {
+      text-align: right;
+    }
+
+    .price-display strong {
+      display: block;
+      color: var(--color-text-primary);
+      font-size: clamp(2rem, 4vw, 3.2rem);
+      line-height: 1;
+    }
+
+    .price-change {
+      display: block;
+      margin-top: 8px;
+      font-size: 0.9rem;
+      font-weight: 750;
+    }
+
+    .price-positive {
+      color: var(--color-accent);
+    }
+
+    .price-negative {
+      color: var(--color-danger);
+    }
+
+    .price-date {
+      display: block;
+      margin-top: 5px;
+      color: var(--color-text-muted);
+      font-size: 0.68rem;
+    }
+
+    .research-summary-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 16px;
+      margin-bottom: 22px;
+    }
+
+    .research-card {
+      padding: 20px;
+    }
+
+    .research-card span {
+      display: block;
+      margin-bottom: 7px;
+      color: var(--color-text-muted);
+      font-size: 0.68rem;
+      font-weight: 750;
+      text-transform: uppercase;
+    }
+
+    .research-card strong {
+      color: var(--color-text-primary);
+      font-size: 1.35rem;
+    }
+
+    .research-card p {
+      margin-top: 5px;
+      font-size: 0.7rem;
+    }
+
+    .research-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.55fr) minmax(310px, 0.75fr);
+      gap: 22px;
+    }
+
+    .research-column {
+      display: grid;
+      align-content: start;
+      gap: 22px;
+    }
+
+    .research-panel {
+      padding: 24px;
+    }
+
+    .research-panel h2 {
+      margin-bottom: 18px;
+    }
+
+    .chart-container {
+      position: relative;
+      height: 360px;
+    }
+
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .metric {
+      padding: 14px;
+      background: var(--color-surface-secondary);
+      border: 1px solid var(--color-border);
+      border-radius: 10px;
+    }
+
+    .metric span {
+      display: block;
+      color: var(--color-text-muted);
+      font-size: 0.65rem;
+      text-transform: uppercase;
+    }
+
+    .metric strong {
+      display: block;
+      margin-top: 4px;
+      font-size: 0.82rem;
+    }
+
+    .signal-list,
+    .news-list {
+      display: grid;
+      gap: 10px;
+    }
+
+    .signal-item {
+      padding: 14px;
+      background: var(--color-surface-secondary);
+      border: 1px solid var(--color-border);
+      border-radius: 10px;
+    }
+
+    .signal-item strong {
+      display: block;
+      margin-bottom: 4px;
+      font-size: 0.82rem;
+    }
+
+    .signal-item p {
+      font-size: 0.72rem;
+    }
+
+    .signal-positive strong {
+      color: var(--color-accent);
+    }
+
+    .signal-warning strong {
+      color: var(--color-warning);
+    }
+
+    .signal-negative strong {
+      color: var(--color-danger);
+    }
+
+    .company-description {
+      line-height: 1.75;
+      font-size: 0.85rem;
+    }
+
+    .news-item {
+      display: block;
+      padding: 16px;
+      background: var(--color-surface-secondary);
+      border: 1px solid var(--color-border);
+      border-radius: 12px;
+      transition:
+        transform var(--transition-fast),
+        border-color var(--transition-fast);
+    }
+
+    .news-item:hover {
+      transform: translateY(-2px);
+      border-color: var(--color-accent);
+    }
+
+    .news-item h3 {
+      margin-bottom: 6px;
+    }
+
+    .news-item p {
+      margin-bottom: 10px;
+      font-size: 0.74rem;
+    }
+
+    .news-meta {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      color: var(--color-text-muted);
+      font-size: 0.65rem;
+    }
+
+    .data-note {
+      margin-top: 22px;
+      color: var(--color-text-muted);
+      font-size: 0.7rem;
+      text-align: center;
+    }
+
+    @media (max-width: 1100px) {
+      .research-layout {
+        grid-template-columns: 1fr;
+      }
+
+      .research-summary-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 700px) {
+      .research-hero {
+        flex-direction: column;
+      }
+
+      .price-display {
+        text-align: left;
+      }
+
+      .ticker-search {
+        flex-direction: column;
+      }
+
+      .research-summary-grid,
+      .metrics-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+
+<body data-theme="dark">
+
+  <div class="app-shell">
+
+    <aside class="sidebar">
+
+      <div class="sidebar-brand">
+        <a href="../index.html" class="brand-link">
+          <span class="brand-mark">M</span>
+
+          <div>
+            <span class="brand-name">MarketScope</span>
+            <span class="brand-tagline">Understand before you decide</span>
+          </div>
+        </a>
+      </div>
+
+      <nav class="sidebar-navigation" aria-label="Primary navigation">
+
+        <a href="../index.html" class="nav-link">
+          <span class="nav-icon">⌂</span>
+          <span>Home</span>
+        </a>
+
+        <a href="dashboard.html" class="nav-link">
+          <span class="nav-icon">▦</span>
+          <span>Dashboard</span>
+        </a>
+
+        <a href="decision.html" class="nav-link active">
+          <span class="nav-icon">⌕</span>
+          <span>Stock Research</span>
+        </a>
+
+        <a href="finances.html" class="nav-link">
+          <span class="nav-icon">$</span>
+          <span>Financial Foundation</span>
+        </a>
+
+        <a href="education.html" class="nav-link">
+          <span class="nav-icon">◇</span>
+          <span>Education</span>
+        </a>
+
+        <a href="resources.html" class="nav-link">
+          <span class="nav-icon">▤</span>
+          <span>Resources</span>
+        </a>
+
+        <a href="profile.html" class="nav-link">
+          <span class="nav-icon">○</span>
+          <span>Profile</span>
+        </a>
+
+        <a href="settings.html" class="nav-link">
+          <span class="nav-icon">⚙</span>
+          <span>Settings</span>
+        </a>
+
+      </nav>
+
+      <div class="sidebar-footer">
+        <p>Market research and educational tools only.</p>
+        <p>Not financial or investment advice.</p>
+      </div>
+
+    </aside>
+
+    <div class="app-area">
+
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">Company research</p>
+          <h1>Stock Research</h1>
+        </div>
+      </header>
+
+      <main class="research-page">
+
+        <section class="research-search-panel">
+
+          <p class="eyebrow">Search the market</p>
+          <h2>What company are you researching?</h2>
+
+          <p>
+            Enter a ticker to assemble its latest available price,
+            fundamentals, technical context, and recent news.
+          </p>
+
+          <form class="ticker-search" id="ticker-search">
+
+            <input
+              id="ticker-input"
+              type="text"
+              maxlength="10"
+              placeholder="Enter a ticker, such as AAPL"
+              aria-label="Ticker symbol"
+              autocomplete="off"
+              required
+            >
+
+            <button type="submit" class="primary-button">
+              Research Company
+            </button>
+
+          </form>
+
+        </section>
+
+        <div
+          class="research-message"
+          id="research-message"
+          role="status"
+        ></div>
+
+        <div class="research-results" id="research-results">
+
+          <section class="research-hero">
+
+            <div>
+              <div class="company-heading">
+                <h2 id="company-name">Company</h2>
+                <span class="ticker-badge" id="company-ticker">—</span>
+              </div>
+
+              <p class="company-meta" id="company-meta">—</p>
+            </div>
+
+            <div class="price-display">
+              <strong id="current-price">—</strong>
+              <span class="price-change" id="price-change">—</span>
+              <span class="price-date" id="price-date">—</span>
+            </div>
+
+          </section>
+
+          <section class="research-summary-grid">
+
+            <article class="research-card">
+              <span>Market Capitalization</span>
+              <strong id="market-cap">—</strong>
+              <p>Estimated value of all outstanding shares.</p>
+            </article>
+
+            <article class="research-card">
+              <span>Price-to-Earnings</span>
+              <strong id="pe-ratio">—</strong>
+              <p>Price compared with trailing earnings.</p>
+            </article>
+
+            <article class="research-card">
+              <span>Earnings Per Share</span>
+              <strong id="eps">—</strong>
+              <p>Reported earnings allocated to each share.</p>
+            </article>
+
+            <article class="research-card">
+              <span>Analyst Target</span>
+              <strong id="analyst-target">—</strong>
+              <p>Third-party consensus estimate—not a recommendation.</p>
+            </article>
+
+          </section>
+
+          <section class="research-layout">
+
+            <div class="research-column">
+
+              <article class="research-panel">
+
+                <p class="eyebrow">Price history</p>
+                <h2>Recent Market Trend</h2>
+
+                <div class="chart-container">
+                  <canvas id="price-chart"></canvas>
+                </div>
+
+              </article>
+
+              <article class="research-panel">
+
+                <p class="eyebrow">Company profile</p>
+                <h2>What the Company Does</h2>
+
+                <p
+                  class="company-description"
+                  id="company-description"
+                ></p>
+
+              </article>
+
+              <article class="research-panel">
+
+                <p class="eyebrow">Recent coverage</p>
+                <h2>Company News</h2>
+
+                <div class="news-list" id="news-list"></div>
+
+              </article>
+
+            </div>
+
+            <div class="research-column">
+
+              <article class="research-panel">
+
+                <p class="eyebrow">Technical context</p>
+                <h2>Market Signals</h2>
+
+                <div class="signal-list" id="signal-list"></div>
+
+              </article>
+
+              <article class="research-panel">
+
+                <p class="eyebrow">Fundamentals</p>
+                <h2>Key Measurements</h2>
+
+                <div class="metrics-grid">
+
+                  <div class="metric">
+                    <span>52-Week High</span>
+                    <strong id="week-high">—</strong>
+                  </div>
+
+                  <div class="metric">
+                    <span>52-Week Low</span>
+                    <strong id="week-low">—</strong>
+                  </div>
+
+                  <div class="metric">
+                    <span>50-Day Average</span>
+                    <strong id="average-50">—</strong>
+                  </div>
+
+                  <div class="metric">
+                    <span>200-Day Average</span>
+                    <strong id="average-200">—</strong>
+                  </div>
+
+                  <div class="metric">
+                    <span>PEG Ratio</span>
+                    <strong id="peg-ratio">—</strong>
+                  </div>
+
+                  <div class="metric">
+                    <span>Profit Margin</span>
+                    <strong id="profit-margin">—</strong>
+                  </div>
+
+                  <div class="metric">
+                    <span>Revenue</span>
+                    <strong id="revenue">—</strong>
+                  </div>
+
+                  <div class="metric">
+                    <span>Dividend Yield</span>
+                    <strong id="dividend-yield">—</strong>
+                  </div>
+
+                  <div class="metric">
+                    <span>Latest Volume</span>
+                    <strong id="volume">—</strong>
+                  </div>
+
+                </div>
+
+              </article>
+
+            </div>
+
+          </section>
+
+          <p class="data-note" id="data-note"></p>
+
+        </div>
+
+      </main>
+
+      <footer class="site-footer">
+        <p>
+          MarketScope organizes market data for research and education.
+          It does not provide personalized investment advice or recommend
+          buying or selling securities.
+        </p>
+      </footer>
+
+    </div>
+
+  </div>
+
+  <script>
+    const apiBaseUrl = "http://localhost:3000/api";
+    const cacheDuration = 60 * 60 * 1000;
+
+    const searchForm = document.querySelector("#ticker-search");
+    const tickerInput = document.querySelector("#ticker-input");
+    const messageElement = document.querySelector("#research-message");
+    const resultsElement = document.querySelector("#research-results");
+
+    let priceChart = null;
+
+    function formatCurrency(value) {
+      if (!Number.isFinite(value)) {
+        return "—";
+      }
+
+      return new Intl.NumberFormat("en-US", {
+        style: "currency",
+        currency: "USD"
+      }).format(value);
+    }
+
+    function formatCompactNumber(value) {
+      if (!Number.isFinite(value)) {
+        return "—";
+      }
+
+      return new Intl.NumberFormat("en-US", {
+        notation: "compact",
+        maximumFractionDigits: 2
+      }).format(value);
+    }
+
+    function formatNumber(value) {
+      if (!Number.isFinite(value)) {
+        return "—";
+      }
+
+      return new Intl.NumberFormat("en-US", {
+        maximumFractionDigits: 2
+      }).format(value);
+    }
+
+    function formatPercent(value, alreadyPercent = false) {
+      if (!Number.isFinite(value)) {
+        return "—";
+      }
+
+      const percentage = alreadyPercent
+        ? value
+        : value * 100;
+
+      return `${percentage.toFixed(2)}%`;
+    }
+
+    function showMessage(message, type) {
+      messageElement.textContent = message;
+      messageElement.className =
+        `research-message visible ${type}`;
+    }
+
+    function hideMessage() {
+      messageElement.className = "research-message";
+    }
+
+    function getBrowserCache(symbol) {
+      try {
+        const cached = JSON.parse(
+          localStorage.getItem(`marketscopeResearch:${symbol}`)
+        );
+
+        if (
+          cached &&
+          Date.now() - cached.savedAt < cacheDuration
+        ) {
+          return cached.data;
+        }
+      } catch {
+        return null;
+      }
+
+      return null;
+    }
+
+    function saveBrowserCache(symbol, data) {
+      localStorage.setItem(
+        `marketscopeResearch:${symbol}`,
+        JSON.stringify({
+          savedAt: Date.now(),
+          data
+        })
+      );
+    }
+
+    function renderChart(history) {
+      const chartHistory = history
+        .slice(0, 60)
+        .reverse();
+
+      const labels = chartHistory.map((day) => day.date);
+      const prices = chartHistory.map((day) => day.close);
+
+      if (priceChart) {
+        priceChart.destroy();
+      }
+
+      priceChart = new Chart(
+        document.querySelector("#price-chart"),
+        {
+          type: "line",
+
+          data: {
+            labels,
+
+            datasets: [{
+              label: "Closing Price",
+              data: prices,
+              borderColor: "#3ddc97",
+              backgroundColor: "rgba(61, 220, 151, 0.10)",
+              borderWidth: 2,
+              pointRadius: 0,
+              tension: 0.2,
+              fill: true
+            }]
+          },
+
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+
+            plugins: {
+              legend: {
+                labels: {
+                  color: "#a7b0bd"
+                }
+              }
+            },
+
+            scales: {
+              x: {
+                ticks: {
+                  color: "#6f7a89",
+                  maxTicksLimit: 8
+                },
+
+                grid: {
+                  color: "rgba(37, 45, 57, 0.55)"
+                }
+              },
+
+              y: {
+                ticks: {
+                  color: "#6f7a89",
+
+                  callback(value) {
+                    return `$${value}`;
+                  }
+                },
+
+                grid: {
+                  color: "rgba(37, 45, 57, 0.55)"
+                }
+              }
+            }
+          }
+        }
+      );
+    }
+
+    function createSignal(title, explanation, type) {
+      const element = document.createElement("div");
+
+      element.className =
+        `signal-item signal-${type}`;
+
+      const heading = document.createElement("strong");
+      heading.textContent = title;
+
+      const paragraph = document.createElement("p");
+      paragraph.textContent = explanation;
+
+      element.append(heading, paragraph);
+
+      return element;
+    }
+
+    function renderSignals(data) {
+      const signalList =
+        document.querySelector("#signal-list");
+
+      signalList.innerHTML = "";
+
+      const price = data.quote.price;
+      const average50 =
+        data.fundamentals.movingAverage50Day;
+      const average200 =
+        data.fundamentals.movingAverage200Day;
+      const rsi = data.technicals.calculatedRsi14;
+
+      if (
+        Number.isFinite(price) &&
+        Number.isFinite(average50)
+      ) {
+        const aboveAverage = price >= average50;
+
+        signalList.append(
+          createSignal(
+            aboveAverage
+              ? "Above the 50-Day Average"
+              : "Below the 50-Day Average",
+
+            aboveAverage
+              ? "The latest price is above its intermediate trend average."
+              : "The latest price is below its intermediate trend average.",
+
+            aboveAverage ? "positive" : "warning"
+          )
+        );
+      }
+
+      if (
+        Number.isFinite(average50) &&
+        Number.isFinite(average200)
+      ) {
+        const longTrendPositive =
+          average50 >= average200;
+
+        signalList.append(
+          createSignal(
+            longTrendPositive
+              ? "Longer Trend Is Positive"
+              : "Longer Trend Is Weak",
+
+            longTrendPositive
+              ? "The 50-day average is above the 200-day average."
+              : "The 50-day average is below the 200-day average.",
+
+            longTrendPositive
+              ? "positive"
+              : "negative"
+          )
+        );
+      }
+
+      if (Number.isFinite(rsi)) {
+        let title = "RSI Is Neutral";
+        let explanation =
+          `The calculated 14-day RSI is ${rsi.toFixed(1)}.`;
+        let type = "warning";
+
+        if (rsi >= 70) {
+          title = "RSI Is Elevated";
+          explanation =
+            `RSI is ${rsi.toFixed(1)}, indicating unusually strong recent momentum.`;
+          type = "warning";
+        } else if (rsi <= 30) {
+          title = "RSI Is Depressed";
+          explanation =
+            `RSI is ${rsi.toFixed(1)}, indicating unusually weak recent momentum.`;
+          type = "negative";
+        }
+
+        signalList.append(
+          createSignal(title, explanation, type)
+        );
+      }
+    }
+
+    function renderNews(news) {
+      const newsList =
+        document.querySelector("#news-list");
+
+      newsList.innerHTML = "";
+
+      if (!news.length) {
+        newsList.textContent =
+          "No recent news was returned.";
+        return;
+      }
+
+      news.forEach((article) => {
+        const link =
+          document.createElement("a");
+
+        link.className = "news-item";
+        link.href = article.url;
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+
+        const heading =
+          document.createElement("h3");
+
+        heading.textContent = article.title;
+
+        const summary =
+          document.createElement("p");
+
+        summary.textContent =
+          article.summary ||
+          "Open the source to read the full article.";
+
+        const metadata =
+          document.createElement("div");
+
+        metadata.className = "news-meta";
+
+        const source =
+          document.createElement("span");
+
+        source.textContent =
+          article.source || "Unknown source";
+
+        const sentiment =
+          document.createElement("span");
+
+        sentiment.textContent =
+          article.overallSentiment ||
+          "Sentiment unavailable";
+
+        metadata.append(source, sentiment);
+        link.append(heading, summary, metadata);
+        newsList.append(link);
+      });
+    }
+
+    function renderResearch(data) {
+      const fundamentals = data.fundamentals;
+      const quote = data.quote;
+
+      document.querySelector("#company-name").textContent =
+        data.company.name;
+
+      document.querySelector("#company-ticker").textContent =
+        data.symbol;
+
+      document.querySelector("#company-meta").textContent =
+        [
+          data.company.exchange,
+          data.company.sector,
+          data.company.industry
+        ].filter(Boolean).join(" • ");
+
+      document.querySelector("#company-description").textContent =
+        data.company.description ||
+        "No company description was returned.";
+
+      document.querySelector("#current-price").textContent =
+        formatCurrency(quote.price);
+
+      const changeElement =
+        document.querySelector("#price-change");
+
+      changeElement.textContent =
+        `${quote.change >= 0 ? "+" : ""}${formatCurrency(quote.change)} ` +
+        `(${quote.changePercent >= 0 ? "+" : ""}` +
+        `${formatPercent(quote.changePercent, true)})`;
+
+      changeElement.className =
+        quote.change >= 0
+          ? "price-change price-positive"
+          : "price-change price-negative";
+
+      document.querySelector("#price-date").textContent =
+        `Latest available trading day: ${quote.latestTradingDay}`;
+
+      document.querySelector("#market-cap").textContent =
+        formatCompactNumber(
+          fundamentals.marketCapitalization
+        );
+
+      document.querySelector("#pe-ratio").textContent =
+        formatNumber(fundamentals.peRatio);
+
+      document.querySelector("#eps").textContent =
+        formatCurrency(fundamentals.eps);
+
+      document.querySelector("#analyst-target").textContent =
+        formatCurrency(
+          fundamentals.analystTargetPrice
+        );
+
+      document.querySelector("#week-high").textContent =
+        formatCurrency(fundamentals.week52High);
+
+      document.querySelector("#week-low").textContent =
+        formatCurrency(fundamentals.week52Low);
+
+      document.querySelector("#average-50").textContent =
+        formatCurrency(
+          fundamentals.movingAverage50Day
+        );
+
+      document.querySelector("#average-200").textContent =
+        formatCurrency(
+          fundamentals.movingAverage200Day
+        );
+
+      document.querySelector("#peg-ratio").textContent =
+        formatNumber(fundamentals.pegRatio);
+
+      document.querySelector("#profit-margin").textContent =
+        formatPercent(fundamentals.profitMargin);
+
+      document.querySelector("#revenue").textContent =
+        formatCompactNumber(
+          fundamentals.revenueTrailingTwelveMonths
+        );
+
+      document.querySelector("#dividend-yield").textContent =
+        formatPercent(fundamentals.dividendYield);
+
+      document.querySelector("#volume").textContent =
+        formatCompactNumber(quote.volume);
+
+      document.querySelector("#data-note").textContent =
+        `Generated ${new Date(data.generatedAt).toLocaleString()} • ` +
+        `${data.cached ? "Cached response" : "New API response"} • ` +
+        "Latest available data may be delayed.";
+
+      renderChart(data.history);
+      renderSignals(data);
+      renderNews(data.news);
+
+      resultsElement.classList.add("visible");
+      hideMessage();
+    }
+
+    async function researchCompany(symbol) {
+      const cachedData = getBrowserCache(symbol);
+
+      if (cachedData) {
+        renderResearch({
+          ...cachedData,
+          cached: true
+        });
+
+        return;
+      }
+
+      showMessage(
+        `Researching ${symbol}. This may take several seconds...`,
+        "loading"
+      );
+
+      resultsElement.classList.remove("visible");
+
+      try {
+        const response = await fetch(
+          `${apiBaseUrl}/research/${encodeURIComponent(symbol)}`
+        );
+
+        const data = await response.json();
+
+        if (!response.ok) {
+          throw new Error(
+            data.error ||
+            "MarketScope could not retrieve this company."
+          );
+        }
+
+        saveBrowserCache(symbol, data);
+        renderResearch(data);
+      } catch (error) {
+        showMessage(error.message, "error");
+      }
+    }
+
+    tickerInput.addEventListener("input", () => {
+      tickerInput.value =
+        tickerInput.value.toUpperCase();
+    });
+
+    searchForm.addEventListener("submit", (event) => {
+      event.preventDefault();
+
+      const symbol =
+        tickerInput.value.trim().toUpperCase();
+
+      if (!symbol) {
+        return;
+      }
+
+      researchCompany(symbol);
+    });
+  </script>
+
+</body>
+</html>
