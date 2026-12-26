@@ -11,6 +11,7 @@ const apiKey = process.env.ALPHA_VANTAGE_API_KEY;
 
 app.use(cors());
 app.use(express.json());
+app.use(express.static(path.join(__dirname, "../FrontEnd")));
 
 const cacheDirectory = path.join(__dirname, "cache");
 const cacheFile = path.join(
@@ -551,7 +552,7 @@ app.get(
     }
 );
 
-app.listen(port, () => {
+app.listen(port, "127.0.0.1", () => {
     console.log(
         `MarketScope API running at http://localhost:${port}`
     );
