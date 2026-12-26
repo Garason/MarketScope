@@ -55,3 +55,32 @@ test('load page scripts, watch a ticker, import and filter, and inspect outcomes
   nodes.risk.checked=true;nodes.risk.oninput();assert.equal(nodes.count.textContent,'0 results');
   nodes.risk.checked=false;nodes.log.onclick();assert.match(nodes.grid.innerHTML,/30 bars/);
 });
+
+test('100 concurrent clicks share a pair of calls, and restarting preserves the cap', async t=>{
+  const dir=fs.mkdtempSync(path.join(require('node:os').tmpdir(),'ms-budget-'));
+  t.after(()=>fs.rmSync(dir,{recursive:true,force:true}));
+  let date='2026-01-15', calls=0;
+  const start=()=>require('./daily-guard')(dir,()=>date,async()=>{});
+  const guard=start();
+  const load=async check=>{calls++;await Promise.resolve();check();calls++;return 'ok'};
+  await Promise.all(Array.from({length:100},()=>guard('ABC',date,load)));
+  assert.equal(calls,2);
+  assert.throws(()=>start()('ABC',date,load),{status:429});
+  await Promise.all(['D','E','F','G'].map(s=>guard(s,date,load)));
+  assert.equal(calls,10);
+  assert.throws(()=>guard('H',date,load),{status:429});
+  date='2026-01-16';
+  await guard('ABC',date,load);
+  assert.equal(calls,12);
+});
+test('failures consume a slot, corrupt ledgers fail closed and midnight stops a pair',async t=>{
+  const dir=fs.mkdtempSync(path.join(require('node:os').tmpdir(),'ms-budget-'));
+  t.after(()=>fs.rmSync(dir,{recursive:true,force:true}));
+  let date='2026-01-15';
+  const guard=require('./daily-guard')(dir,()=>date,async()=>{});
+  await assert.rejects(guard('A',date,async()=>{throw Error('offline')}));
+  assert.throws(()=>guard('A',date,async()=>{}),{status:429});
+  await assert.rejects(guard('B',date,async check=>{date='2026-01-16';check()}),/window ended/);
+  fs.writeFileSync(path.join(dir,'refresh-budget.json'),'{');
+  assert.throws(()=>guard('C',date,async()=>{}));
+});
