@@ -1,0 +1,224 @@
+*{
+  box-sizing:border-box}
+body{
+  margin:0;
+  background:#090e14;
+  color:#ecf3f8;
+  font:14px/1.5 system-ui,sans-serif;
+  color-scheme:dark;
+  --line:#26323f;
+  --green:#52e3b0;
+  --muted:#9aabba}
+.wrap{
+  width:min(1440px,94%);
+  margin:auto}
+header{
+  background:#101720;
+  border-bottom:1px solid var(--line)}
+.bar,.tools,.logo,nav{
+  display:flex;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:12px}
+.bar{
+  justify-content:space-between}
+.logo{
+  font-weight:740;
+  font-size:20px;
+  color:white;
+  letter-spacing:-.7px}
+header .bar{
+  min-height:72px}
+nav button{
+  background:none;
+  border:0;
+  border-radius:0;
+  padding:22px 12px;
+  color:var(--muted);
+  border-bottom:3px solid transparent}
+nav .active{
+  color:var(--green);
+  border-color:currentColor}
+a{
+  color:var(--green);
+  text-decoration:none}
+a:hover{
+  text-decoration:underline}
+button,input,select,.btn{
+  background:#141e29;
+  border:1px solid #314151;
+  color:inherit;
+  border-radius:8px;
+  padding:10px 13px;
+  font:inherit}
+button,.btn,summary{
+  cursor:pointer}
+button:hover,.btn:hover{
+  color:var(--green);
+  border-color:var(--green)}
+#export,.btn{
+  background:var(--green);
+  color:#09251d;
+  font-weight:650}
+.intro{
+  margin:35px 0 22px}
+.eyebrow,th,.kicker{
+  font-size:11px;
+  text-transform:uppercase;
+  letter-spacing:1.3px;
+  font-weight:680;
+  color:var(--muted)}
+.eyebrow{
+  color:var(--green)}
+h1,h2,p{
+  margin:5px 0}
+h1{
+  font-size:clamp(25px,3vw,36px);
+  letter-spacing:-1.2px}
+h2{
+  font-size:24px}
+p,small,footer,summary{
+  color:var(--muted)}
+small{
+  font-size:12px}
+details{
+  margin-bottom:18px}
+details[open]{
+  padding:20px;
+  background:#131c26;
+  border-radius:12px}
+details p{
+  margin:15px 0}
+#metrics{
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:14px;
+  margin:16px 0 24px}
+.box,article{
+  border:1px solid var(--line);
+  background:#101720;
+  border-radius:13px;
+  overflow:hidden}
+article{
+  padding:16px 21px}
+article b{
+  font-size:27px;
+  display:block;
+  font-weight:600;
+  margin-top:4px}
+article:nth-child(2) b,.yes{
+  color:var(--green)}
+article:last-child b,.warn,#notice{
+  color:#ffbe78}
+.filters{
+  margin-bottom:15px}
+#cut{
+  width:73px}
+#search{
+  width:155px}
+input[type=checkbox]{
+  accent-color:var(--green)}
+label{
+  color:#c1ceda;
+  font-size:13px}
+#content{
+  display:grid;
+  grid-template-columns:minmax(0,1fr) 345px;
+  align-items:start;
+  gap:18px}
+#grid{
+  overflow:auto}
+table{
+  border-collapse:collapse;
+  width:100%;
+  white-space:nowrap;
+  font-variant-numeric:tabular-nums}
+td,th{
+  text-align:right;
+  padding:16px 12px;
+  border-bottom:1px solid #222f3b}
+th{
+  background:#151f2a;
+  letter-spacing:.55px;
+  font-size:10px}
+td:first-child,th:first-child{
+  text-align:left}
+tr:last-child td{
+  border:0}
+tbody tr:hover,.selected{
+  background:#172a2c}
+.selected{
+  box-shadow:inset 3px 0 var(--green)}
+.plain{
+  background:none;
+  padding:1px 5px;
+  border:0;
+  font-weight:700}
+.star{
+  font-size:18px;
+  color:#93a6b9}
+.saved{
+  color:#ffca72}
+.track{
+  display:inline-block;
+  height:5px;
+  width:52px;
+  background:#293944;
+  vertical-align:middle;
+  border-radius:3px;
+  overflow:hidden;
+  margin-right:6px}
+.track i{
+  display:block;
+  background:var(--green);
+  height:100%}
+aside{
+  padding:19px}
+.factor{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  border-top:1px solid var(--line);
+  padding:9px 0;
+  font-size:13px}
+.factor small{
+  display:block}
+aside p{
+  margin:9px 0 15px}
+.empty{
+  padding:26px}
+footer{
+  padding:24px 0;
+  font-size:12px}
+#content.full{
+  display:block}
+@media(max-width:1100px){
+  #content{
+  grid-template-columns:1fr}
+.factor{
+  padding:12px 0}
+}
+@media(max-width:720px){
+  #metrics{
+  grid-template-columns:1fr 1fr;
+  gap:8px}
+article{
+  padding:12px}
+header .bar{
+  padding-top:12px}
+nav{
+  order:3;
+  width:100%;
+  justify-content:space-around;
+  gap:2px}
+nav button{
+  padding:10px 6px}
+.intro{
+  margin-top:20px}
+.tools{
+  gap:8px}
+.link{
+  font-size:12px}
+td,th{
+  padding:12px 8px}
+}

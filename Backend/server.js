@@ -11,6 +11,7 @@ const apiKey = process.env.ALPHA_VANTAGE_API_KEY;
 
 app.use(cors());
 app.use(express.json());
+app.use(express.static(path.join(__dirname, "../FrontEnd")));
 
 const cacheDirectory = path.join(__dirname, "cache");
 const cacheFile = path.join(
@@ -88,6 +89,7 @@ function removeExpiredCache(cache, currentDate) {
 }
 
 const dailyCache = loadDailyCache();
+const refresh = require("./daily-guard")(cacheDirectory, getEasternDateKey);
 
 function buildUrl(parameters) {
     const url = new URL(
@@ -107,7 +109,7 @@ function buildUrl(parameters) {
 
 async function requestAlphaVantage(parameters) {
     const response = await fetch(
-        buildUrl(parameters)
+        buildUrl(parameters), { signal: AbortSignal.timeout(10000), redirect: "error" }
     );
 
     if (!response.ok) {
@@ -238,6 +240,7 @@ app.get("/api/health", (request, response) => {
         status: "ok",
         service: "MarketScope API",
         apiKeyConfigured: Boolean(apiKey),
+        refreshPolicy: "Manual only, once per ticker per Eastern day, up to 5 tickers",
         cacheDate: currentDate,
         cachedTickers: Object.keys(dailyCache)
     });
@@ -287,271 +290,272 @@ app.get(
         }
 
         try {
-            /*
-             * Each new ticker uses two Alpha Vantage
-             * requests per calendar day.
-             */
-
-            const overviewData =
-                await requestAlphaVantage({
-                    function: "OVERVIEW",
-                    symbol
-                });
-
-            await delay(1200);
-
-            const historyData =
-                await requestAlphaVantage({
-                    function: "TIME_SERIES_DAILY",
-                    symbol,
-                    outputsize: "compact"
-                });
-
-            const history =
-                normalizeHistory(historyData);
-
-            if (history.length === 0) {
-                throw new Error(
-                    "No price history was returned for this ticker."
-                );
-            }
-
-            const latestDay =
-                history[0] || {};
-
-            const previousDay =
-                history[1] || {};
-
-            const priceChange =
-                Number.isFinite(latestDay.close) &&
-                Number.isFinite(previousDay.close)
-                    ? latestDay.close -
-                      previousDay.close
-                    : null;
-
-            const priceChangePercent =
-                Number.isFinite(priceChange) &&
-                Number.isFinite(
-                    previousDay.close
-                ) &&
-                previousDay.close !== 0
-                    ? (
-                          priceChange /
-                          previousDay.close
-                      ) * 100
-                    : null;
-
-            const closingPrices = history
-                .map((day) => day.close)
-                .filter(Number.isFinite);
-
-            const result = {
-                symbol,
-
-                company: {
-                    name:
-                        overviewData.Name ||
-                        symbol,
-
-                    description:
-                        overviewData.Description ||
-                        "",
-
-                    exchange:
-                        overviewData.Exchange ||
-                        "",
-
-                    currency:
-                        overviewData.Currency ||
-                        "USD",
-
-                    country:
-                        overviewData.Country ||
-                        "",
-
-                    sector:
-                        overviewData.Sector ||
-                        "",
-
-                    industry:
-                        overviewData.Industry ||
-                        ""
-                },
-
-                quote: {
-                    price:
-                        latestDay.close ?? null,
-
-                    change:
-                        priceChange,
-
-                    changePercent:
-                        priceChangePercent,
-
-                    previousClose:
-                        previousDay.close ?? null,
-
-                    open:
-                        latestDay.open ?? null,
-
-                    high:
-                        latestDay.high ?? null,
-
-                    low:
-                        latestDay.low ?? null,
-
-                    volume:
-                        latestDay.volume ?? null,
-
-                    latestTradingDay:
-                        latestDay.date ?? null
-                },
-
-                fundamentals: {
-                    marketCapitalization:
-                        toNumber(
-                            overviewData
-                                .MarketCapitalization
-                        ),
-
-                    peRatio:
-                        toNumber(
-                            overviewData.PERatio
-                        ),
-
-                    pegRatio:
-                        toNumber(
-                            overviewData.PEGRatio
-                        ),
-
-                    bookValue:
-                        toNumber(
-                            overviewData.BookValue
-                        ),
-
-                    dividendYield:
-                        toNumber(
-                            overviewData
-                                .DividendYield
-                        ),
-
-                    eps:
-                        toNumber(
-                            overviewData.EPS
-                        ),
-
-                    profitMargin:
-                        toNumber(
-                            overviewData
-                                .ProfitMargin
-                        ),
-
-                    revenueTrailingTwelveMonths:
-                        toNumber(
-                            overviewData
-                                .RevenueTTM
-                        ),
-
-                    grossProfitTrailingTwelveMonths:
-                        toNumber(
-                            overviewData
-                                .GrossProfitTTM
-                        ),
-
-                    analystTargetPrice:
-                        toNumber(
-                            overviewData
-                                .AnalystTargetPrice
-                        ),
-
-                    week52High:
-                        toNumber(
-                            overviewData[
-                                "52WeekHigh"
-                            ]
-                        ),
-
-                    week52Low:
-                        toNumber(
-                            overviewData[
-                                "52WeekLow"
-                            ]
-                        ),
-
-                    movingAverage50Day:
-                        toNumber(
-                            overviewData[
-                                "50DayMovingAverage"
-                            ]
-                        ),
-
-                    movingAverage200Day:
-                        toNumber(
-                            overviewData[
-                                "200DayMovingAverage"
-                            ]
-                        )
-                },
-
-                technicals: {
-                    calculatedSma20:
-                        calculateAverage(
-                            closingPrices.slice(
-                                0,
-                                20
-                            )
-                        ),
-
-                    calculatedSma50:
-                        calculateAverage(
-                            closingPrices.slice(
-                                0,
-                                50
-                            )
-                        ),
-
-                    calculatedRsi14:
-                        calculateRsi(
-                            closingPrices
-                        )
-                },
-
-                history,
-
+            const data = await refresh(symbol, currentDate, async (checkDay) => {
                 /*
-                 * News is temporarily excluded to
-                 * preserve the free daily API limit.
+                 * Each new ticker uses two Alpha Vantage
+                 * requests per calendar day.
                  */
-                news: [],
 
-                generatedAt:
-                    new Date().toISOString(),
+                const overviewData =
+                    await requestAlphaVantage({
+                        function: "OVERVIEW",
+                        symbol
+                    });
 
-                cached: false,
-                cacheDate: currentDate
-            };
+                await delay(1500);
+                checkDay();
 
-            dailyCache[symbol] = {
-                date: currentDate,
-                data: result
-            };
+                const historyData =
+                    await requestAlphaVantage({
+                        function: "TIME_SERIES_DAILY",
+                        symbol,
+                        outputsize: "compact"
+                    });
 
-            saveDailyCache(dailyCache);
+                const history =
+                    normalizeHistory(historyData);
 
-            return response.json(result);
+                if (history.length === 0) {
+                    throw new Error(
+                        "No price history was returned for this ticker."
+                    );
+                }
+
+                const latestDay =
+                    history[0] || {};
+
+                const previousDay =
+                    history[1] || {};
+
+                const priceChange =
+                    Number.isFinite(latestDay.close) &&
+                    Number.isFinite(previousDay.close)
+                        ? latestDay.close -
+                          previousDay.close
+                        : null;
+
+                const priceChangePercent =
+                    Number.isFinite(priceChange) &&
+                    Number.isFinite(
+                        previousDay.close
+                    ) &&
+                    previousDay.close !== 0
+                        ? (
+                              priceChange /
+                              previousDay.close
+                          ) * 100
+                        : null;
+
+                const closingPrices = history
+                    .map((day) => day.close)
+                    .filter(Number.isFinite);
+
+                const result = {
+                    symbol,
+
+                    company: {
+                        name:
+                            overviewData.Name ||
+                            symbol,
+
+                        description:
+                            overviewData.Description ||
+                            "",
+
+                        exchange:
+                            overviewData.Exchange ||
+                            "",
+
+                        currency:
+                            overviewData.Currency ||
+                            "USD",
+
+                        country:
+                            overviewData.Country ||
+                            "",
+
+                        sector:
+                            overviewData.Sector ||
+                            "",
+
+                        industry:
+                            overviewData.Industry ||
+                            ""
+                    },
+
+                    quote: {
+                        price:
+                            latestDay.close ?? null,
+
+                        change:
+                            priceChange,
+
+                        changePercent:
+                            priceChangePercent,
+
+                        previousClose:
+                            previousDay.close ?? null,
+
+                        open:
+                            latestDay.open ?? null,
+
+                        high:
+                            latestDay.high ?? null,
+
+                        low:
+                            latestDay.low ?? null,
+
+                        volume:
+                            latestDay.volume ?? null,
+
+                        latestTradingDay:
+                            latestDay.date ?? null
+                    },
+
+                    fundamentals: {
+                        marketCapitalization:
+                            toNumber(
+                                overviewData
+                                    .MarketCapitalization
+                            ),
+
+                        peRatio:
+                            toNumber(
+                                overviewData.PERatio
+                            ),
+
+                        pegRatio:
+                            toNumber(
+                                overviewData.PEGRatio
+                            ),
+
+                        bookValue:
+                            toNumber(
+                                overviewData.BookValue
+                            ),
+
+                        dividendYield:
+                            toNumber(
+                                overviewData
+                                    .DividendYield
+                            ),
+
+                        eps:
+                            toNumber(
+                                overviewData.EPS
+                            ),
+
+                        profitMargin:
+                            toNumber(
+                                overviewData
+                                    .ProfitMargin
+                            ),
+
+                        revenueTrailingTwelveMonths:
+                            toNumber(
+                                overviewData
+                                    .RevenueTTM
+                            ),
+
+                        grossProfitTrailingTwelveMonths:
+                            toNumber(
+                                overviewData
+                                    .GrossProfitTTM
+                            ),
+
+                        analystTargetPrice:
+                            toNumber(
+                                overviewData
+                                    .AnalystTargetPrice
+                            ),
+
+                        week52High:
+                            toNumber(
+                                overviewData[
+                                    "52WeekHigh"
+                                ]
+                            ),
+
+                        week52Low:
+                            toNumber(
+                                overviewData[
+                                    "52WeekLow"
+                                ]
+                            ),
+
+                        movingAverage50Day:
+                            toNumber(
+                                overviewData[
+                                    "50DayMovingAverage"
+                                ]
+                            ),
+
+                        movingAverage200Day:
+                            toNumber(
+                                overviewData[
+                                    "200DayMovingAverage"
+                                ]
+                            )
+                    },
+
+                    technicals: {
+                        calculatedSma20:
+                            calculateAverage(
+                                closingPrices.slice(
+                                    0,
+                                    20
+                                )
+                            ),
+
+                        calculatedSma50:
+                            calculateAverage(
+                                closingPrices.slice(
+                                    0,
+                                    50
+                                )
+                            ),
+
+                        calculatedRsi14:
+                            calculateRsi(
+                                closingPrices
+                            )
+                    },
+
+                    history,
+
+                    /*
+                     * News is temporarily excluded to
+                     * preserve the free daily API limit.
+                     */
+                    news: [],
+
+                    generatedAt:
+                        new Date().toISOString(),
+
+                    cached: false,
+                    cacheDate: currentDate
+                };
+
+                dailyCache[symbol] = {
+                    date: currentDate,
+                    data: result
+                };
+
+                saveDailyCache(dailyCache);
+
+                return result;
+            });
+            return response.json(data);
         } catch (error) {
-            console.error(error);
-
+            if (error.status === 429) return response.status(429).json({ error: error.message });
             return response.status(502).json({
-                error:
-                    error.message ||
-                    "MarketScope could not retrieve the research data."
+                error: "Research unavailable. Check provider access and daily refresh limits."
             });
         }
     }
 );
 
-app.listen(port, () => {
+app.listen(port, "127.0.0.1", () => {
     console.log(
         `MarketScope API running at http://localhost:${port}`
     );

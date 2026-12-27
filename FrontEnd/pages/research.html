@@ -390,9 +390,9 @@
           <span>Home</span>
         </a>
 
-        <a href="dashboard.html" class="nav-link">
+        <a href="scanner.html" class="nav-link">
           <span class="nav-icon">▦</span>
-          <span>Dashboard</span>
+          <span>Opportunity scanner</span>
         </a>
 
         <a href="research.html" class="nav-link active">
@@ -658,7 +658,7 @@
   </div>
 
   <script>
-    const apiBaseUrl = "http://localhost:3000/api";
+    const apiBaseUrl = location.protocol === "file:" ? "http://localhost:3000/api" : "/api";
     const cacheDuration = 24* 60 * 60 * 1000;
 
     const searchForm = document.querySelector("#ticker-search");
@@ -1123,6 +1123,9 @@
         showMessage(error.message, "error");
       }
     }
+
+    const selected = new URLSearchParams(location.search).get("symbol");
+    if (/^[A-Z][A-Z0-9.-]{0,9}$/.test(selected || "")) tickerInput.value = selected;
 
     tickerInput.addEventListener("input", () => {
       tickerInput.value =

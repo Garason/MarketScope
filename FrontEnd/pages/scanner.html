@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MarketScope · Opportunity scanner</title>
+<link rel="stylesheet" href="../css/scanner.css">
+<script defer src="../js/signals.js"></script><script defer src="../js/scanner.js"></script></head>
+<body>
+<header><div class="wrap bar"><a class="logo" href="../index.html"><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect fill="#50e4ae" width="32" height="32" rx="9"/><path d="M6 22V13l6 5 6-10v15l7-10" fill="none" stroke="#09221c" stroke-width="3" stroke-linejoin="round"/></svg>MarketScope</a>
+<nav><button id="scan" class="active">Scanner</button><button id="watch">Watchlist</button><button id="log">Outcomes</button></nav>
+<a class="link" href="research.html">Stock research ↗</a></div></header>
+<main class="wrap">
+<div class="bar intro"><div><div class="eyebrow" id="source"></div><h1 id="title">Opportunity scanner</h1></div>
+<div class="tools"><button id="data">Data sources</button><button id="export">Export CSV ↓</button></div></div>
+<details id="panel"><summary>Manage data &amp; get the CSV template</summary>
+<p>Import a numeric CSV with one row per ticker and trading date. Leave unknown fields empty. Matching dates merge by ticker. Imported values take priority over price history. Demo data stays separate.</p>
+<div class="tools"><button id="sample">Demo</button><button id="mine">My data</button><a download href="../data/scanner-template.csv">CSV template ↓</a><label class="btn">Import CSV<input hidden id="upload" type="file" accept=".csv"></label><button id="clear">Clear my data</button></div>
+<p>Use your MarketScope server for daily prices, volume and breakouts. Each uncached symbol uses two Alpha Vantage requests. Other factors require imported research.</p>
+<form id="feed" class="tools"><input aria-label="Tickers" id="tickers" placeholder="SPY, QQQ" required><button>Fetch up to 5 symbols</button></form><p>FINRA consolidated short interest · Import one settlement cycle as JSON after loading prices. Include floatM in your CSV for short percentage.</p>
+<div class="tools"><label>Publication date <input id="pub" type="date"></label><label class="btn">Add FINRA JSON<input hidden id="shortFile" type="file" accept=".json"></label></div></details>
+<div role="status" id="notice"></div>
+<div id="metrics"></div>
+<div class="bar filters"><div class="tools">
+<input id="search" type="search" placeholder="Search ticker" aria-label="Search ticker">
+<select id="sort" aria-label="Rank by"><option value="points">Highest score</option><option value="rvol">Relative volume</option><option value="shortPct">Short interest</option><option value="socialPct">Mention growth</option></select>
+<label>Alert score <input type="number" id="cut" min="1" max="100" value="60"></label>
+<label><input type="checkbox" id="hits"> Alerts only</label>
+<label><input type="checkbox" id="risk"> Hide flagged</label></div><small id="count"></small></div>
+<section id="content"><div id="grid" class="box"></div><aside class="box" id="detail"></aside></section>
+<footer>Research only. Points reflect matched rules, not probabilities. Risk flags require manual verification. No trades or external notifications.</footer>
+</main></body></html>
